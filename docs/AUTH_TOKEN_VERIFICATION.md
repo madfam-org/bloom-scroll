@@ -109,19 +109,18 @@ is allowed again after the interval.
 
 ## Open owner check
 
-No Janua OAuth client for Bloom Scroll is registered or referenced in any
-repository: the Flutter frontend has no sign-in, and the ingestion CronJob uses
-`X-API-Key`. So the `aud` value this API should accept cannot be derived from
-code, and it is not guessed here. Until an owner registers the client (or
-names the existing one) and sets `JANUA_JWT_AUDIENCE` in `bloom-scroll-secrets`
-to the audience Janua issues to it, every Janua bearer token is rejected with
-401. Janua's rule (see `ISSUER_AND_JWKS.md`): an ID token carries the
-`client_id`; access and service tokens carry the client's audience, falling
-back to Janua's `JWT_AUDIENCE`.
+The Flutter reader, the ERP link to it and the local MCP preview use the
+anonymous feed. The ingestion CronJob uses `X-API-Key`. This repository does
+not declare a Bloom Scroll OAuth client or record a successful production
+Janua bearer canary.
+
+Bearer access to the protected API requires `JANUA_JWT_AUDIENCE` to match
+the audience issued by Janua for the owner-confirmed client. With the
+audience unset, bearer verification returns 401 by default.
 
 ## Known gaps
 
-1. Janua bearer tokens are rejected in production until the audience above is
-   set. Service writes through `X-API-Key` are unaffected.
+1. Protected API bearer access still needs an owner-confirmed audience and a
+   successful production verification. Service writes use `X-API-Key`.
 2. A rotated `kid` that arrives within 60 s of the previous forced re-fetch is
    rejected until the next allowed re-fetch or the cache expiry.

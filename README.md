@@ -73,16 +73,18 @@ Bloom Scroll is built on four anti-doomscroll principles:
 
 ## ✅ Current State
 
-**Last audited**: 2026-05-28 (production probes), 2026-07-16 (vision-gap audit + Phase 0/1 remediation). See [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md) for the evidence log.
+**Last verified**: 2026-12-05. [Current state and evidence](docs/CURRENT_STATE.md).
 
-Key observed facts:
-- Public web: `https://almanac.solar` returns HTTP 200.
-- Public API health: `https://api.almanac.solar/health` returns healthy with database OK, 8 indexed embeddings, and 8 cards.
-- The production Flutter bundle is baked to `https://api.almanac.solar/api/v1`.
+- [Almanac](https://almanac.solar/) serves the public finite feed. The
+  [feed API](https://api.almanac.solar/api/v1/feed?limit=1) returned a card and
+  a daily cap of 20. API health reported a healthy database and current migrations.
+- The MADFAM ERP core catalog links directly to the public feed. The
+  [local stdio MCP](scripts/mcp-server/README.md) reads a single anonymous card preview.
 - `/docs` and `/openapi.json` are hidden in production and covered by `scripts/prod-smoke.sh`.
-- Backend installs are deterministic through `backend/poetry.lock`; production ML wheels are pinned separately in `backend/requirements-ml-linux-cpu.txt` so Linux images use CPU-only PyTorch.
-- Enclii reports the `bloom-scroll-services` Argo app healthy/synced at `argocd-a84a3de`; API and web are both healthy at `2/2` replicas.
-- Root `docker-compose.yml` is a lightweight compatibility stack on API port `5200`; `infrastructure/` remains the preferred local development path.
+- Backend installs use `backend/poetry.lock`. Production Linux ML wheels are
+  pinned separately in `backend/requirements-ml-linux-cpu.txt`.
+- Root `docker-compose.yml` exposes the local API on port `5200`.
+  Use `infrastructure/` for the documented development stack.
 
 ---
 
@@ -294,11 +296,11 @@ flutter build web --release --dart-define=API_BASE_URL=http://localhost:8000
 
 ---
 
-## 🗺️ Current Status
+## 🗺️ Stabilization milestones
 
 **Version**: 0.1.0
 **Phase**: Production alpha / stabilization
-**Last Updated**: 2026-10-02
+**Technical checklist through**: 2026-10-02
 
 ### Completed Stories ✅
 - ✅ **STORY-001**: Infrastructure & OWID Ingestion

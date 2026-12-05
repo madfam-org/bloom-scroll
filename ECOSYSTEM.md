@@ -23,7 +23,7 @@ Bloom Scroll is a perspective-driven content aggregator optimized for serendipit
 **Pillar**: Brand / Media
 **Type**: service
 **Status**: production
-**Registry product**: none — this repo is not a customer-facing product in the registry.
+**Registry product**: Bloom Scroll. The public feed uses the Almanac name. The embedded ecosystem snapshot predates the current registry entry.
 
 ### Deployed services
 
@@ -36,7 +36,18 @@ Bloom Scroll is a perspective-driven content aggregator optimized for serendipit
 **Kubernetes namespace**: `bloom-scroll`
 **Cluster**: bare-metal k3s (see topology section below).
 
-### Production observations — 2026-05-28
+### ERP and agent access
+
+The MADFAM ERP links Bloom Scroll from its core catalog to the public
+[Almanac feed](https://almanac.solar/). It uses the same anonymous reader as
+direct visitors. Bloom Scroll is outside the tenant-scoped Panal alert producer
+set because it has no recipient-scoped notifications.
+
+The [local stdio MCP](scripts/mcp-server/README.md) reads one anonymous
+feed card preview and its daily cap. [Current state](docs/CURRENT_STATE.md)
+records the public checks and Janua boundary.
+
+### Historical production observations — 2026-05-28
 
 Evidence-backed current state is maintained in `docs/CURRENT_STATE.md`.
 
