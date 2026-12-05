@@ -281,6 +281,7 @@ flutter build web --release --dart-define=API_BASE_URL=http://localhost:8000
 - **[DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)** - "Paper & Ink" design tokens and guidelines
 - **[ROADMAP.md](docs/ROADMAP.md)** - Story tracking (STORY-001 to STORY-007) and the pending-work list
 - **[CURRENT_STATE.md](docs/CURRENT_STATE.md)** - Evidence-backed implementation and production state
+- **[Public feed MCP](scripts/mcp-server/README.md)** - Local stdio reader for one anonymous Almanac card and the daily cap
 - **[AUTH_TOKEN_VERIFICATION.md](docs/AUTH_TOKEN_VERIFICATION.md)** - How the API verifies Janua tokens (JWKS `kid` matching, RS256 pin, `iss`/`aud`/`exp`, 30 s leeway)
 - **[STABILITY_SESSION_2026-05-28.md](docs/STABILITY_SESSION_2026-05-28.md)** - 2026-05-28 stabilization session wrap-up
 - **[Product Brief](docs/brief.md)** - Core concept and differentiators
