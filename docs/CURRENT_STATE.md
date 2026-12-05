@@ -1,11 +1,34 @@
 # Bloom Scroll Current State
 
-**Last audited:** 2026-05-28 (production probes); 2026-07-16 remediation changes noted below  
+**Last verified:** 2026-12-05 (anonymous public reads and merged source).
 **Scope:** repository files, local manifests/configuration, and public `almanac.solar` production HTTP surface.
 
 This file is the evidence-backed current-state reference for the repo. Historical story docs remain useful for implementation context, but use this file plus the top-level READMEs for current commands, deployed behavior, and known drift. The detailed 2026-05-28 stabilization evidence trail is in [STABILITY_SESSION_2026-05-28.md](STABILITY_SESSION_2026-05-28.md).
 
-## Evidence Collected
+## Public feed and ERP integration
+
+- [Almanac](https://almanac.solar/) returned HTTP 200 on 2026-12-05. The
+  [anonymous first feed page](https://api.almanac.solar/api/v1/feed?limit=1)
+  returned one card with a daily limit of 20. The completion route returned
+  «The Garden is Watered.» at 20 reads. [API health](https://api.almanac.solar/health)
+  reported a healthy database and current migrations, and production docs and
+  OpenAPI returned 404.
+- The MADFAM ERP core catalog opens the public Almanac feed directly from
+  «Lectura y perspectivas». Opening the feed uses its existing anonymous
+  access. The ERP catalog does not grant a Bloom Scroll account or an admin
+  destination.
+- [Public feed MCP](../scripts/mcp-server/README.md) merged in
+  [#145](https://github.com/madfam-org/bloom-scroll/pull/145). The installed
+  local stdio executable was verified against the live anonymous feed. Its
+  only tool, `get_public_feed_preview`, returns the cap plus one optional
+  card's title, synopsis and source type. Run it locally with an MCP client.
+- Bloom Scroll is a public reader. The ERP alert contract excludes it from
+  tenant-scoped Panal producers. The feed and its MCP preview neither assign
+  recipients nor relay notifications. A protected API bearer verification is
+  still separate from the launch and has no reported production canary.
+  [Janua verification and configuration](AUTH_TOKEN_VERIFICATION.md#open-owner-check).
+
+## Historical evidence from the May 2026 audit
 
 - Repo inventory: `rg --files` found FastAPI backend, Flutter frontend, Kubernetes production manifests under `infra/k8s/production`, local Compose files under `infrastructure/`, and root Compose compatibility config.
 - Backend implementation: `backend/app/main.py`, `backend/app/api/routes.py`, `backend/app/api/ingestion.py`, `backend/app/api/interactions.py`, `backend/app/core/config.py`, `backend/app/core/database.py`.
@@ -35,7 +58,7 @@ This file is the evidence-backed current-state reference for the repo. Historica
   - `GET /`
   - `GET /health`
 - API router is mounted under `/api/v1`.
-- Current API endpoints observed in code and production OpenAPI:
+- API endpoints defined in source:
   - `GET /api/v1/feed`
   - `GET /api/v1/perspective/{card_id}` (placeholder response)
   - `POST /api/v1/ingest/owid`
@@ -107,9 +130,9 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
 
 - `enclii.yaml` declares domains `almanac.solar`, `www.almanac.solar`, and `api.almanac.solar`.
 - `infra/argocd/config.json` points ArgoCD at `infra/k8s/production` on `main`.
-- Kustomize pins image digests for `ghcr.io/madfam-org/bloom-scroll/api` and `ghcr.io/madfam-org/bloom-scroll/web`.
-  - API digest: `sha256:70368afa2bd624b4ed61b12b23a7c0004f1f6befca74eb2ee6278598c9fcf84e`.
-  - Web digest: `sha256:05c726939e02a7a9a35ffb1d398f104a5848abd353a7e968ba4c23dc2fd4ca96`.
+- The [production Kustomization](../infra/k8s/production/kustomization.yaml)
+  holds the declared API and web image digests. The May 2026 runtime receipt
+  above is historical.
 - API deployment:
   - Kubernetes deployment `bloom-scroll-api`.
   - 2 replicas.
@@ -131,7 +154,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
 - Enclii production commands from a fresh checkout require explicit project context, for example `ENCLII_PROJECT=bloom-scroll enclii ps --env production`.
 - Milvus exists in full local Compose and dependencies, but current application code uses PostgreSQL + pgvector for embeddings.
 
-## Resolved During This Audit
+## Resolved during the May–July 2026 stabilization
 
 - `enclii.yaml` status assertion was narrowed to check for `http://localhost:8000/api/v1` instead of any `localhost:` substring, because the compiled bundle legitimately includes localhost connection-help copy.
 - `frontend/lib/services/api_config.dart` comments now describe the exact production-bundle check instead of a broad localhost grep.
