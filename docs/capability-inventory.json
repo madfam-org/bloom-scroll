@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "product": "bloom-scroll",
+  "service": "bloom-scroll",
+  "owner": "madfam-org/bloom-scroll",
+  "coverage": "partial",
+  "source_revision": "f8ff217397daeb214ee8104a74928b0163d0f72d",
+  "observed_at": "2026-12-09T13:17:33+00:00",
+  "capabilities": [
+    {
+      "id": "daily-feed",
+      "label": "Lectura diaria",
+      "job": "Leer una selección finita de tarjetas para el día.",
+      "audience": "public",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/backend/app/api/routes.py",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET /api/v1/feed",
+          "action": "read",
+          "access": "public",
+          "observed": "source_reviewed"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "card-perspectives",
+      "label": "Perspectivas de una tarjeta",
+      "job": "Consultar perspectivas asociadas al tema de una tarjeta.",
+      "audience": "public",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/backend/app/api/routes.py",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET /api/v1/perspective/{card_id}",
+          "action": "read",
+          "access": "public",
+          "observed": "source_reviewed"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "public-feed-preview",
+      "label": "Vista previa pública",
+      "job": "Inspeccionar una muestra del feed desde un cliente MCP.",
+      "audience": "public",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/scripts/mcp-server/src/cli.mjs",
+      "surfaces": [
+        {
+          "kind": "mcp",
+          "entry": "get_public_feed_preview",
+          "action": "read",
+          "access": "local_stdio",
+          "observed": "source_reviewed",
+          "transport": "stdio",
+          "setup": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/scripts/mcp-server/README.md",
+          "first_action": "get_public_feed_preview({})"
+        }
+      ],
+      "offers": []
+    }
+  ]
+}
