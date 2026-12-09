@@ -5,7 +5,7 @@
   "owner": "madfam-org/bloom-scroll",
   "coverage": "partial",
   "source_revision": "f8ff217397daeb214ee8104a74928b0163d0f72d",
-  "observed_at": "2026-12-09T13:17:33+00:00",
+  "observed_at": "2026-12-09T18:18:07+00:00",
   "capabilities": [
     {
       "id": "daily-feed",
@@ -60,6 +60,60 @@
           "transport": "stdio",
           "setup": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/scripts/mcp-server/README.md",
           "first_action": "get_public_feed_preview({})"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "research-sources",
+      "label": "Temas de investigación",
+      "job": "Consultar los temas de OpenAlex disponibles para la selección de contenido.",
+      "audience": "public",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/backend/app/api/ingestion.py",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET /api/v1/ingest/openalex/topics",
+          "action": "read",
+          "access": "public",
+          "observed": "source_reviewed"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "source-datasets",
+      "label": "Conjuntos de datos",
+      "job": "Consultar los conjuntos de datos de Our World in Data admitidos por el conector.",
+      "audience": "public",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/backend/app/api/ingestion.py",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET /api/v1/ingest/datasets",
+          "action": "read",
+          "access": "public",
+          "observed": "source_reviewed"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "reading-interactions",
+      "label": "Interacciones de lectura",
+      "job": "Registrar una interacción con una tarjeta, como lectura o guardado.",
+      "audience": "workspace_member",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/bloom-scroll/blob/f8ff217397daeb214ee8104a74928b0163d0f72d/backend/app/api/interactions.py",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "POST /api/v1/interactions/track",
+          "action": "write",
+          "access": "authenticated",
+          "observed": "source_reviewed"
         }
       ],
       "offers": []
