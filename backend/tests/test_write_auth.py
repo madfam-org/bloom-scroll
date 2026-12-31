@@ -7,6 +7,7 @@ contract: unauthenticated writes 401, the service API key opens the gate,
 and reading another user's history is forbidden.
 """
 
+from collections.abc import AsyncGenerator
 from types import SimpleNamespace
 from typing import Any
 
@@ -15,6 +16,7 @@ from httpx import AsyncClient
 
 from app.core import auth as auth_module
 from app.core.config import settings
+from app.models.user_interaction import UserInteraction
 
 
 @pytest.fixture(autouse=True)
@@ -139,3 +141,98 @@ async def test_recent_interactions_service_key_allowed(client: AsyncClient) -> N
         headers={"X-API-Key": "test-service-key"},
     )
     assert response.status_code == 200
+
+
+@pytest.fixture
+def stored_interactions(client: AsyncClient) -> list[UserInteraction]:
+    """Collect the rows the track endpoint adds to the database session."""
+    from app.core.database import get_db
+    from app.main import app
+
+    stored: list[UserInteraction] = []
+
+    class _RecordingSession:
+        def add(self, row: UserInteraction) -> None:
+            stored.append(row)
+
+        async def commit(self) -> None:
+            return None
+
+    async def override_get_db() -> AsyncGenerator[_RecordingSession, None]:
+        yield _RecordingSession()
+
+    # The `client` fixture clears every override on teardown.
+    app.dependency_overrides[get_db] = override_get_db
+    return stored
+
+
+@pytest.fixture
+def signed_in_as_user_a(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Headers whose bearer token verifies as ``user-a``."""
+
+    def fake_verify(token: str) -> auth_module.TokenPayload | None:
+        if token != "token-a":
+            return None
+        return auth_module.TokenPayload(
+            sub="user-a", email="a@example.com", roles=["user"], exp=2, iat=1
+        )
+
+    monkeypatch.setattr(auth_module, "verify_token", fake_verify)
+    return {"Authorization": "Bearer token-a"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("sent", [{}, {"user_id": "user-a"}, {"user_id": "user-b"}])
+async def test_track_interaction_user_comes_from_token(
+    client: AsyncClient,
+    stored_interactions: list[UserInteraction],
+    signed_in_as_user_a: dict[str, str],
+    sent: dict[str, str],
+) -> None:
+    """The stored user is the token's; a user_id in the body is ignored."""
+    response = await client.post(
+        "/api/v1/interactions/track",
+        json={**sent, "card_id": "c1", "action": "read"},
+        headers=signed_in_as_user_a,
+    )
+    assert response.status_code == 200
+    assert [row.user_id for row in stored_interactions] == ["user-a"]
+
+
+@pytest.mark.asyncio
+async def test_track_interaction_service_key_names_the_user(
+    client: AsyncClient, stored_interactions: list[UserInteraction]
+) -> None:
+    """The service identity records for the user it names, and must name one."""
+    headers = {"X-API-Key": "test-service-key"}
+    response = await client.post(
+        "/api/v1/interactions/track",
+        json={"user_id": "user-b", "card_id": "c1", "action": "read"},
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert [row.user_id for row in stored_interactions] == ["user-b"]
+
+    response = await client.post(
+        "/api/v1/interactions/track",
+        json={"card_id": "c1", "action": "read"},
+        headers=headers,
+    )
+    assert response.status_code == 422
+    assert len(stored_interactions) == 1
+
+
+@pytest.mark.asyncio
+async def test_track_interaction_invalid_token_stores_nothing(
+    client: AsyncClient,
+    stored_interactions: list[UserInteraction],
+    signed_in_as_user_a: dict[str, str],
+) -> None:
+    """A token that does not verify is a 401 and writes no row."""
+    response = await client.post(
+        "/api/v1/interactions/track",
+        json={"user_id": "user-a", "card_id": "c1", "action": "read"},
+        headers={"Authorization": "Bearer other"},
+    )
+    assert response.status_code == 401
+    assert stored_interactions == []

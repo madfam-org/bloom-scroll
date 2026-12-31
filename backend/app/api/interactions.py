@@ -17,8 +17,12 @@ router = APIRouter(prefix="/interactions", tags=["interactions"])
 
 
 class InteractionCreate(BaseModel):
-    """Schema for creating user interaction."""
-    user_id: str
+    """Schema for creating user interaction.
+
+    ``user_id`` is read only from a service caller. For everybody else the
+    person's number comes from the verified token and this field is ignored.
+    """
+    user_id: str | None = None
     card_id: str
     action: str  # view, read, skip, save
     dwell_time: int | None = None
@@ -28,10 +32,13 @@ class InteractionCreate(BaseModel):
 async def track_interaction(
     interaction: InteractionCreate,
     db: AsyncSession = Depends(get_db),
-    _caller: User = Depends(require_write_access),
+    caller: User = Depends(require_write_access),
 ) -> dict:
     """
     Track a user interaction with a card.
+
+    The person's number comes from the verified token. Only the service role,
+    which has no person behind it, names the user in the body.
 
     Args:
         interaction: Interaction data
@@ -40,8 +47,15 @@ async def track_interaction(
     Returns:
         Confirmation message
     """
+    if "service" in caller.roles:
+        if interaction.user_id is None:
+            raise HTTPException(status_code=422, detail="user_id is required for service callers")
+        user_id = interaction.user_id
+    else:
+        user_id = caller.id
+
     user_interaction = UserInteraction(
-        user_id=interaction.user_id,
+        user_id=user_id,
         card_id=interaction.card_id,
         action=interaction.action,
         dwell_time=interaction.dwell_time,
