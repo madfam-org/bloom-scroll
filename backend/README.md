@@ -75,7 +75,7 @@ The API router is mounted at `/api/v1`.
 - `POST /api/v1/ingest/aesthetics`
 - `POST /api/v1/ingest/aesthetics/all`
 - `GET /api/v1/ingest/aesthetics/channels`
-- `POST /api/v1/interactions/track`
+- `POST /api/v1/interactions/track` (the user comes from the verified token; only the service key names one in `user_id`)
 - `GET /api/v1/interactions/recent/{user_id}`
 
 Local docs are available at `http://localhost:8000/docs`. Production-like environments disable `/docs`, `/redoc`, and `/openapi.json`; `scripts/prod-smoke.sh` checks that on `api.almanac.solar`.

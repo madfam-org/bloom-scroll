@@ -325,7 +325,7 @@ POST /api/v1/ingest/owid | /owid/all | /openalex | /aesthetics | /aesthetics/all
 GET  /api/v1/ingest/datasets | /openalex/topics | /aesthetics/channels
 
 # Interactions
-POST /api/v1/interactions/track        # write access
+POST /api/v1/interactions/track        # write access; user from the verified token
 GET  /api/v1/interactions/recent/{user_id}  # own history, or service role
 ```
 
