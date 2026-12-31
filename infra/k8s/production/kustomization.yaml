@@ -11,7 +11,7 @@ resources:
 - web-service.yaml
 - network-policies.yaml
 images:
-- digest: sha256:51a4edf0d5de1ef588f6ce25bf3f0d61b446518d636370c71dd0974f969d7119
+- digest: sha256:d1e2d4dc309313bb67a71bdc6e8ab840ec2e5f4bdd55209a04915cf218800550
   name: ghcr.io/madfam-org/bloom-scroll/api
   newName: ghcr.io/madfam-org/bloom-scroll/api
 - digest: sha256:195f1adadbec54fbe4604d4b072012cc852d3e9ccef53aaa730d9c5140f2c3ad
